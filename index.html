@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Global Gazette | World-Class Journalism</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            --brand-red: #dc2626;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: #ffffff;
+            color: #1a1a1a;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .serif { font-family: var(--font-serif); }
+        .sans { font-family: var(--font-sans); }
+
+        /* Typesetting Improvements */
+        h1, h2, h3 { line-height: 1.15; }
+        p { line-height: 1.6; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8f8f8; }
+        ::-webkit-scrollbar-thumb { background: #d1d1d1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+
+        /* News Ticker Animation */
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-wrapper {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker-content {
+            display: inline-flex;
+            animation: ticker 60s linear infinite;
+        }
+        .ticker-content:hover { animation-play-state: paused; }
+
+        /* Key Interactions */
+        .nav-link {
+            position: relative;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--brand-red);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .nav-link.active { color: var(--brand-red); }
+
+        .market-up { color: #10b981; }
+        .market-down { color: #ef4444; }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="selection:bg-red-100 selection:text-red-900">
+
+    <!-- Utility Bar -->
+    <div class="bg-stone-100 border-b border-stone-200 text-[11px] font-bold uppercase tracking-[0.15em] py-2 px-6 flex justify-between items-center relative z-[70]">
+        <div class="flex items-center gap-6">
+            <span id="current-date"></span>
+            <span class="hidden md:inline text-stone-300">|</span>
+            <span class="hidden md:inline" id="current-time">00:00:00 AM</span>
+            <span class="hidden md:inline text-stone-300">|</span>
+            <span class="hidden md:inline"><i class="fa fa-cloud-sun mr-1 text-orange-400"></i> <span id="weather-temp">72°F</span> New York</span>
+        </div>
+        <div class="flex gap-6 items-center">
+            <a href="#" class="hover:text-red-600 transition-colors">Sign In</a>
+            <button class="bg-black text-white px-3 py-1 rounded-sm hover:bg-stone-800 transition-colors">Subscribe</button>
+        </div>
+    </div>
+
+    <!-- Breaking News & Markets Bar -->
+    <div class="bg-stone-900 text-white overflow-hidden py-2 border-b border-black flex">
+        <div class="bg-red-600 px-6 font-extrabold z-10 text-[10px] uppercase italic tracking-widest flex items-center shadow-lg whitespace-nowrap">Live Markets</div>
+        <div class="ticker-wrapper flex-1">
+            <div class="ticker-content gap-12 text-[11px] font-bold uppercase items-center py-1" id="market-ticker">
+                <!-- Market data injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-white sticky top-0 z-50 border-b border-stone-200 shadow-sm">
+        <div class="container mx-auto px-4">
+            <div class="py-4 md:py-8 text-center border-b border-stone-100">
+                <h1 onclick="navigateTo('Home')" class="serif text-4xl md:text-7xl lg:text-8xl font-[900] tracking-[-0.04em] uppercase cursor-pointer select-none transition-transform active:scale-95">
+                    The Global Gazette
+                </h1>
+                <div class="flex items-center justify-center gap-4 mt-2">
+                    <div class="h-[1px] w-12 bg-stone-200 hidden md:block"></div>
+                    <p class="serif italic text-stone-500 text-xs md:text-sm tracking-wide">Independent Journalism for a Global Society</p>
+                    <div class="h-[1px] w-12 bg-stone-200 hidden md:block"></div>
+                </div>
+            </div>
+            
+            <!-- Desktop Nav -->
+            <nav id="main-nav" class="hidden lg:flex justify-center items-center py-4 space-x-10 text-[11px] font-extrabold uppercase tracking-[0.2em] text-stone-700">
+                <a onclick="navigateTo('World')" class="nav-link">World</a>
+                <a onclick="navigateTo('Politics')" class="nav-link">Politics</a>
+                <a onclick="navigateTo('Economy')" class="nav-link">Economy</a>
+                <a onclick="navigateTo('Tech')" class="nav-link">Tech</a>
+                <a onclick="navigateTo('Science')" class="nav-link">Science</a>
+                <a onclick="navigateTo('Opinion')" class="nav-link">Opinion</a>
+                <a onclick="navigateTo('Culture')" class="nav-link">Culture</a>
+                <a onclick="navigateTo('Sports')" class="nav-link">Sports</a>
+                <button id="search-toggle" class="hover:text-red-600 transition-transform hover:scale-110"><i class="fa fa-search text-base"></i></button>
+            </nav>
+
+            <!-- Mobile Nav Bar -->
+            <div class="lg:hidden flex justify-between items-center py-4">
+                <button id="mobile-menu-btn" class="text-xl p-2"><i class="fa fa-bars"></i></button>
+                <span id="mobile-section-title" class="text-[10px] font-black uppercase tracking-[0.3em]">Home</span>
+                <button class="text-xl p-2" onclick="document.getElementById('search-toggle').click()"><i class="fa fa-search"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-[100] transform translate-x-full transition-transform duration-500 lg:hidden shadow-2xl">
+        <div class="p-8 h-full flex flex-col">
+            <div class="flex justify-between items-center mb-12">
+                <span class="serif text-2xl font-black">Sections</span>
+                <button id="close-menu" class="text-4xl leading-none">&times;</button>
+            </div>
+            <nav class="flex flex-col gap-6 text-2xl serif font-bold">
+                <a onclick="navigateTo('World')" class="hover:text-red-600 transition-colors">World</a>
+                <a onclick="navigateTo('Politics')" class="hover:text-red-600 transition-colors">Politics</a>
+                <a onclick="navigateTo('Economy')" class="hover:text-red-600 transition-colors">Economy</a>
+                <a onclick="navigateTo('Tech')" class="hover:text-red-600 transition-colors">Technology</a>
+                <a onclick="navigateTo('Opinion')" class="hover:text-red-600 transition-colors">Opinion</a>
+                <a onclick="navigateTo('Culture')" class="hover:text-red-600 transition-colors">Culture</a>
+            </nav>
+            <div class="mt-auto pt-8 border-t border-stone-100 flex flex-col gap-4">
+                <button class="bg-black text-white w-full py-4 font-bold uppercase tracking-widest rounded-sm">Subscribe</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-8 lg:py-12 min-h-screen">
+        
+        <div id="content-area" class="fade-in">
+            <!-- Initial content will be home page -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                
+                <!-- Sidebar -->
+                <aside class="lg:col-span-3 order-2 lg:order-1 border-t lg:border-t-0 lg:border-r border-stone-200 lg:pr-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-3 h-3 bg-red-600 rounded-full animate-pulse"></div>
+                        <h2 class="text-sm font-black uppercase tracking-widest">Live Updates</h2>
+                    </div>
+                    <div class="space-y-8" id="latest-feed">
+                        <!-- Items -->
+                    </div>
+                </aside>
+
+                <!-- Hero -->
+                <section class="lg:col-span-6 order-1 lg:order-2">
+                    <div id="main-hero-content">
+                        <!-- Hero dynamically replaced -->
+                    </div>
+                </section>
+
+                <!-- Right Sidebar -->
+                <aside class="lg:col-span-3 order-3 border-t lg:border-t-0 lg:border-l border-stone-200 lg:pl-8 space-y-12">
+                    <div>
+                        <h2 class="serif text-2xl font-black mb-6 border-b-4 border-black inline-block">Editorial</h2>
+                        <div id="opinion-feed" class="space-y-8"></div>
+                    </div>
+
+                    <div class="bg-stone-900 text-white p-8 rounded-sm text-center">
+                        <h3 class="serif text-xl font-bold mb-4">Gazette Morning</h3>
+                        <p class="text-stone-400 text-[11px] leading-relaxed mb-6 italic">The 5 things you need to know today.</p>
+                        <button class="w-full bg-red-600 hover:bg-red-700 py-3 text-[10px] font-black uppercase tracking-[0.2em] transition-all">Daily Briefing</button>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Bento Bottom Section -->
+            <section class="mt-24 border-t-8 border-black pt-12">
+                <div class="flex justify-between items-center mb-12">
+                    <h2 id="bottom-section-title" class="serif text-4xl font-[900] tracking-tight">Current Affairs</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="bottom-grid"></div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-50 border-t border-stone-200 pt-20 pb-10 mt-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="serif text-4xl font-black mb-4">THE GLOBAL GAZETTE</h1>
+            <p class="text-stone-400 text-xs tracking-[0.3em] uppercase mb-12">Reporting on the world since 1924</p>
+            <div class="flex justify-center gap-12 text-sm font-bold uppercase tracking-widest text-stone-600 mb-12">
+                <a href="#" class="hover:text-red-600 transition-colors">Archive</a>
+                <a href="#" class="hover:text-red-600 transition-colors">Careers</a>
+                <a href="#" class="hover:text-red-600 transition-colors">Contact</a>
+                <a href="#" class="hover:text-red-600 transition-colors">Privacy</a>
+            </div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-stone-300">© 2024 The Global Gazette. No part of this site may be reproduced without permission.</p>
+        </div>
+    </footer>
+
+    <!-- Search Overlay -->
+    <div id="search-modal" class="fixed inset-0 bg-white/98 z-[200] hidden flex items-center justify-center backdrop-blur-md">
+        <button id="close-search" class="absolute top-12 right-12 text-stone-400 hover:text-black">
+            <i class="fa fa-times text-4xl"></i>
+        </button>
+        <div class="w-full max-w-4xl px-6 text-center">
+            <input type="text" id="search-input" placeholder="Search the gazette..." 
+                   class="w-full bg-transparent border-b-2 border-stone-100 text-black serif text-4xl md:text-7xl py-6 focus:outline-none focus:border-red-600 transition-all placeholder:text-stone-100 italic">
+        </div>
+    </div>
+
+    <script>
+        // DATA OBJECTS
+        const CATEGORIES = {
+            Home: {
+                hero: {
+                    cat: 'Top Story',
+                    img: 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?q=80&w=1200',
+                    title: 'The Decentralization of Energy: How Micro-Grids are Powering Remote Villages',
+                    desc: 'A grassroots revolution in solar-hydrogen storage is creating energy independence across continents.',
+                    author: 'Elena Rodriguez',
+                    read: '12 Min Read'
+                },
+                bottomTitle: 'Around the World'
+            },
+            World: {
+                hero: {
+                    cat: 'Global Update',
+                    img: 'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?q=80&w=1200',
+                    title: 'Continental Shift: New Trade Alliances Reshape the Southern Hemisphere',
+                    desc: 'Dozens of nations sign a historic pact moving away from traditional Western-centric trade routes.',
+                    author: 'Johann Schmidt',
+                    read: '15 Min Read'
+                },
+                bottomTitle: 'Global Correspondents'
+            },
+            Tech: {
+                hero: {
+                    cat: 'Silicon Valley',
+                    img: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1200',
+                    title: 'The End of the Smartphone? Why Neural Interfaces are the Final Frontier',
+                    desc: 'Computing is moving directly into the cortex. Here is how the first 10,000 users are adapting.',
+                    author: 'Liam Chen',
+                    read: '8 Min Read'
+                },
+                bottomTitle: 'Innovation Review'
+            },
+            Politics: {
+                hero: {
+                    cat: 'The Capitol',
+                    img: 'https://images.unsplash.com/photo-1541872703-74c5e443d1f5?q=80&w=1200',
+                    title: 'Policy vs Reality: The Legislative Battle for Climate Compensation',
+                    desc: 'Internal memos suggest a major breakthrough in bipartisan negotiations on national carbon tax.',
+                    author: 'Sarah Jenkins',
+                    read: '20 Min Read'
+                },
+                bottomTitle: 'Power & Influence'
+            }
+        };
+
+        const MARKETS = [
+            { name: 'S&P 500', value: 5123.44, change: 0.12 },
+            { name: 'DOW', value: 38992.11, change: -0.05 },
+            { name: 'NASDAQ', value: 16273.38, change: 0.45 },
+            { name: 'BTC/USD', value: 68422.00, change: 1.22 },
+            { name: 'GOLD', value: 2155.20, change: -0.15 },
+            { name: 'CRUDE OIL', value: 78.14, change: 0.88 }
+        ];
+
+        // 1. DYNAMIC CLOCK & DATE
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('current-time').innerText = timeStr;
+            
+            const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+            document.getElementById('current-date').innerText = now.toLocaleDateString('en-US', dateOptions);
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 2. LIVE MARKETS TICKER
+        function renderMarkets() {
+            const container = document.getElementById('market-ticker');
+            // Duplicate array for infinite scroll effect
+            const displayData = [...MARKETS, ...MARKETS];
+            container.innerHTML = displayData.map(m => `
+                <div class="flex items-center gap-2">
+                    <span class="text-stone-500">${m.name}</span>
+                    <span class="text-white">${m.value.toLocaleString()}</span>
+                    <span class="${m.change >= 0 ? 'market-up' : 'market-down'}">
+                        ${m.change >= 0 ? '▲' : '▼'} ${Math.abs(m.change)}%
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Fluctuate numbers for "Live" feel
+        function fluctuateMarkets() {
+            MARKETS.forEach(m => {
+                const change = (Math.random() - 0.5) * 0.1;
+                m.value += m.value * (change / 100);
+                m.change = parseFloat((m.change + change).toFixed(2));
+            });
+            renderMarkets();
+        }
+        setInterval(fluctuateMarkets, 5000);
+        renderMarkets();
+
+        // 3. NAVIGATION ENGINE
+        function navigateTo(section) {
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('translate-x-full');
+            
+            const data = CATEGORIES[section] || CATEGORIES['Home'];
+            
+            // Update Active State
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if(link.innerText.toLowerCase() === section.toLowerCase()) link.classList.add('active');
+            });
+            document.getElementById('mobile-section-title').innerText = section;
+
+            // Trigger Animation
+            const mainContent = document.getElementById('content-area');
+            mainContent.classList.remove('fade-in');
+            void mainContent.offsetWidth; // Trigger reflow
+            mainContent.classList.add('fade-in');
+
+            // Render Hero
+            const hero = data.hero;
+            document.getElementById('main-hero-content').innerHTML = `
+                <article class="group cursor-pointer">
+                    <div class="relative overflow-hidden rounded-sm bg-stone-100">
+                        <img src="${hero.img}" alt="News" class="w-full h-[300px] md:h-[500px] object-cover group-hover:scale-[1.02] transition-transform duration-700 ease-out">
+                        <div class="absolute bottom-4 left-4">
+                            <span class="bg-red-600 text-white text-[10px] font-bold px-3 py-1 uppercase tracking-widest shadow-lg">${hero.cat}</span>
+                        </div>
+                    </div>
+                    <div class="mt-8 text-center px-4">
+                        <h2 class="serif text-3xl md:text-5xl font-black mb-6 group-hover:text-red-700 transition-colors leading-tight">
+                            ${hero.title}
+                        </h2>
+                        <p class="text-stone-600 text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed">
+                            ${hero.desc}
+                        </p>
+                        <div class="mt-8 flex justify-center items-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
+                            <span>By ${hero.author}</span>
+                            <span class="w-1 h-1 bg-stone-300 rounded-full"></span>
+                            <span>${hero.read}</span>
+                        </div>
+                    </div>
+                </article>
+            `;
+
+            document.getElementById('bottom-section-title').innerText = data.bottomTitle;
+            renderSecondaryContent(section);
+        }
+
+        function renderSecondaryContent(section) {
+            // Feed
+            const feed = document.getElementById('latest-feed');
+            feed.innerHTML = [1,2,3,4,5].map(i => `
+                <div class="group cursor-pointer border-b border-stone-100 pb-4 last:border-0 hover:bg-stone-50 transition-colors p-2 -mx-2">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[9px] font-black uppercase tracking-widest text-red-600">${section} News</span>
+                        <span class="text-[9px] font-bold text-stone-400 uppercase">${i * 10}m ago</span>
+                    </div>
+                    <h4 class="text-sm font-bold leading-tight group-hover:text-red-700">The implications of the latest ${section} accords on the fiscal quarter.</h4>
+                </div>
+            `).join('');
+
+            // Opinions
+            document.getElementById('opinion-feed').innerHTML = `
+                <div class="group cursor-pointer">
+                    <p class="serif italic text-lg font-bold group-hover:text-red-700">"Why the future of ${section} depends on individual accountability."</p>
+                    <span class="block mt-2 text-[10px] font-bold uppercase tracking-widest text-stone-400">— Sarah Jenkins</span>
+                </div>
+                <div class="group cursor-pointer mt-6">
+                    <p class="serif italic text-lg font-bold group-hover:text-red-700">"How ${section} dynamics are shifting in the digital age."</p>
+                    <span class="block mt-2 text-[10px] font-bold uppercase tracking-widest text-stone-400">— David Chen</span>
+                </div>
+            `;
+
+            // Bottom Grid
+            document.getElementById('bottom-grid').innerHTML = [1,2,3,4].map(i => `
+                <article class="group cursor-pointer">
+                    <div class="overflow-hidden mb-4 rounded-sm">
+                        <img src="https://picsum.photos/seed/${section}${i}/600/400" class="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-1000">
+                    </div>
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] text-purple-600 mb-2 block">Exclusive</span>
+                    <h3 class="serif text-xl font-bold leading-tight group-hover:underline">Deep Dive: Exploring the nuances of ${section} within urban environments.</h3>
+                </article>
+            `).join('');
+        }
+
+        // 4. UI EVENT LISTENERS
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const closeMenu = document.getElementById('close-menu');
+        const searchBtn = document.getElementById('search-toggle');
+        const closeSearch = document.getElementById('close-search');
+
+        mobileBtn.addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeMenu.addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.add('translate-x-full');
+            document.body.style.overflow = 'auto';
+        });
+
+        searchBtn.addEventListener('click', () => {
+            document.getElementById('search-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('search-input').focus(), 100);
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeSearch.addEventListener('click', () => {
+            document.getElementById('search-modal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('search-modal').classList.add('hidden');
+                document.getElementById('mobile-menu').classList.add('translate-x-full');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Initial Load
+        window.onload = () => {
+            navigateTo('Home');
+        };
+    </script>
+</body>
+</html>
